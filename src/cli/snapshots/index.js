@@ -14,6 +14,7 @@ import { printJson, printTable, trunc } from '../_output.js';
 /**
  * Parse a `--data` argument: `@path` reads a JSON file, otherwise the value is
  * treated as an inline JSON string. Returns the parsed `data` payload.
+ * @param {string} arg
  */
 function parseData(arg) {
   if (!arg) throw new Error('Provide the payload with --data <@file.json | inline-json>.');
@@ -22,12 +23,13 @@ function parseData(arg) {
   try {
     parsed = JSON.parse(raw);
   } catch (err) {
-    throw new Error(`--data is not valid JSON: ${err.message}`);
+    throw new Error(`--data is not valid JSON: ${/** @type {Error} */ (err).message}`);
   }
   // Accept either the bare payload, or a full { data, as_of } envelope.
   return parsed && typeof parsed === 'object' && 'data' in parsed ? parsed : { data: parsed };
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function pushHandler(argv) {
   const envelope = parseData(argv.data);
   const body = { data: envelope.data, as_of: argv.asOf ?? envelope.as_of };
@@ -36,6 +38,7 @@ async function pushHandler(argv) {
   console.log(`Pushed v${snapshot.version} to ${snapshot.widget} (as of ${snapshot.as_of}).`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function listHandler(argv) {
   const res = await clientFor().snapshots.list(argv.widget, { page: argv.page, limit: argv.limit });
   if (argv.json) return printJson(res);

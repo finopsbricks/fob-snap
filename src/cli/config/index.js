@@ -16,6 +16,7 @@ import {
   addProfile, removeProfile, useProfile, listProfiles, describeCurrent,
 } from '../config-store.js';
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function addHandler(argv) {
   const api_url = argv.apiUrl || DEFAULT_API_URL;
   const api_key = argv.apiKey || (await input({ message: 'API key:' }));
@@ -26,6 +27,7 @@ async function addHandler(argv) {
   console.log(`Saved Snapshots credentials for profile '${argv.name}' (${api_url}).`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 function listHandler(argv) {
   const { current, path, profiles } = listProfiles();
   if (argv.json) return printJson({ current, profiles });
@@ -40,16 +42,19 @@ function listHandler(argv) {
   console.log(`\nConfig: ${path}`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 function useHandler(argv) {
   useProfile(argv.name);
   console.log(`Now using profile '${argv.name}'.`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 function removeHandler(argv) {
   removeProfile(argv.name);
   console.log(`Removed profile '${argv.name}'.`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 function currentHandler(argv) {
   const cur = describeCurrent();
   if (!cur) throw new Error('No profile selected. Run `fob-snap config profiles add <name>`.');

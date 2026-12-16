@@ -18,6 +18,11 @@
  * @property {string} [api_url] - origin only; defaults to the hosted endpoint
  */
 
+/**
+ * @typedef {Object} RequestOptions
+ * @property {Object} [searchParams] - query string values; empty ones are dropped
+ */
+
 /** Origin the client talks to when the caller doesn't supply `api_url`. */
 export const DEFAULT_API_URL = 'https://snapshots.finopsbricks.com';
 
@@ -52,6 +57,11 @@ function resolveCreds(credentials) {
   return { api_url, api_key, api_secret };
 }
 
+/**
+ * @param {string} baseUrl
+ * @param {string} path
+ * @param {Object} [searchParams]
+ */
 function buildUrl(baseUrl, path, searchParams) {
   const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
   const url = new URL(path.replace(/^\//, ''), base);
@@ -75,11 +85,13 @@ async function apiRequest(method, path, body, { credentials, searchParams } = /*
   const creds = resolveCreds(credentials);
   const url = buildUrl(creds.api_url, path, searchParams);
 
+  /** @type {Record<string, string>} */
   const headers = {
     'api-key': creds.api_key,
     'api-secret': creds.api_secret,
     accept: 'application/json',
   };
+  /** @type {RequestInit} */
   const init = { method, headers };
   if (body !== undefined) {
     headers['content-type'] = 'application/json';
@@ -90,7 +102,7 @@ async function apiRequest(method, path, body, { credentials, searchParams } = /*
   try {
     response = await fetch(url, init);
   } catch (err) {
-    throw new ApiError(`Network error reaching ${url.origin}: ${err.message}`, { code: 'NETWORK_ERROR' });
+    throw new ApiError(`Network error reaching ${url.origin}: ${/** @type {Error} */ (err).message}`, { code: 'NETWORK_ERROR' });
   }
 
   const text = await response.text();
@@ -122,9 +134,15 @@ async function apiRequest(method, path, body, { credentials, searchParams } = /*
  */
 export function createTransport(credentials) {
   return {
+    /** @param {string} path @param {RequestOptions} [opts] */
     get: (path, opts = {}) => apiRequest('GET', path, undefined, { credentials, ...opts }),
+    /** @param {string} path @param {any} [body] @param {RequestOptions} [opts] */
     post: (path, body, opts = {}) => apiRequest('POST', path, body ?? {}, { credentials, ...opts }),
+    /** @param {string} path @param {any} [body] @param {RequestOptions} [opts] */
     patch: (path, body, opts = {}) => apiRequest('PATCH', path, body ?? {}, { credentials, ...opts }),
+    /** @param {string} path @param {RequestOptions} [opts] */
     delete: (path, opts = {}) => apiRequest('DELETE', path, undefined, { credentials, ...opts }),
   };
 }
+
+/** @typedef {ReturnType<typeof createTransport>} Transport */

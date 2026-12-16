@@ -17,26 +17,49 @@ import yaml from 'js-yaml';
 const CONFIG_DIR = process.env.FOB_SNAP_CONFIG_DIR || join(homedir(), '.fob', 'fob-snap');
 const CONFIG_PATH = join(CONFIG_DIR, 'config.yml');
 
+/**
+ * @typedef {Object} Profile
+ * @property {string} api_url
+ * @property {string} api_key
+ * @property {string} api_secret
+ */
+
+/**
+ * @typedef {Object} Config
+ * @property {string|null} current_profile
+ * @property {Record<string, Profile>} profiles
+ */
+
+/** @type {string|null} */
 let profileOverride = null;
 
-/** Set by the `--profile <name>` global flag (root preAction hook). Beats current_profile. */
+/**
+ * Set by the `--profile <name>` global flag (root preAction hook). Beats current_profile.
+ * @param {string} name
+ */
 export function setProfileOverride(name) {
   profileOverride = name;
 }
 
+/** @returns {Config} */
 export function loadConfig() {
   if (existsSync(CONFIG_PATH)) {
-    const cfg = yaml.load(readFileSync(CONFIG_PATH, 'utf8')) || {};
+    const cfg = /** @type {Partial<Config>} */ (yaml.load(readFileSync(CONFIG_PATH, 'utf8')) || {});
     return { current_profile: cfg.current_profile ?? null, profiles: cfg.profiles ?? {} };
   }
   return { current_profile: null, profiles: {} };
 }
 
+/** @param {Config} cfg */
 export function saveConfig(cfg) {
   mkdirSync(CONFIG_DIR, { recursive: true });
   writeFileSync(CONFIG_PATH, yaml.dump(cfg), { mode: 0o600 });
 }
 
+/**
+ * @param {string} name
+ * @param {Profile} profile
+ */
 export function addProfile(name, { api_url, api_key, api_secret }) {
   const cfg = loadConfig();
   cfg.profiles[name] = { api_url, api_key, api_secret };
@@ -45,6 +68,7 @@ export function addProfile(name, { api_url, api_key, api_secret }) {
   return cfg;
 }
 
+/** @param {string} name */
 export function removeProfile(name) {
   const cfg = loadConfig();
   if (!cfg.profiles[name]) throw new Error(`No profile named '${name}'.`);
@@ -54,6 +78,7 @@ export function removeProfile(name) {
   return cfg;
 }
 
+/** @param {string} name */
 export function useProfile(name) {
   const cfg = loadConfig();
   if (!cfg.profiles[name]) throw new Error(`No profile named '${name}'. Run \`fob-snap config profiles add ${name}\`.`);

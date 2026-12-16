@@ -7,6 +7,7 @@ import { Command } from 'commander';
 import { safe, listOptions, jsonOption, clientFor } from '../_helpers.js';
 import { printJson, printTable, trunc } from '../_output.js';
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function listHandler(argv) {
   const res = await clientFor().dashboards.list({ page: argv.page, limit: argv.limit });
   if (argv.json) return printJson(res);
@@ -21,6 +22,7 @@ async function listHandler(argv) {
   if (res.page_context) console.log(`\n${res.page_context.total} dashboard(s).`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function showHandler(argv) {
   const client = clientFor();
   const { data: dashboard } = await client.dashboards.get(argv.id);
@@ -28,34 +30,40 @@ async function showHandler(argv) {
   printJson({ ...dashboard, widgets: placements });
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function createHandler(argv) {
   const { data: dashboard } = await clientFor().dashboards.create({ title: argv.title });
   if (argv.json) return printJson(dashboard);
   console.log(`Created dashboard '${dashboard.title}' → ${dashboard.id}`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function deleteHandler(argv) {
   await clientFor().dashboards.delete(argv.id);
   console.log(`Deleted dashboard ${argv.id}.`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function addWidgetHandler(argv) {
   const { data: placement } = await clientFor().dashboards.addWidget(argv.dashboard, { widget_id: argv.widget });
   if (argv.json) return printJson(placement);
   console.log(`Placed widget ${argv.widget} on dashboard ${argv.dashboard} (placement ${placement.id}).`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function removeWidgetHandler(argv) {
   await clientFor().dashboards.removeWidget(argv.dashboard, argv.placement);
   console.log(`Removed placement ${argv.placement} from dashboard ${argv.dashboard}.`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function shareHandler(argv) {
   const { data: share } = await clientFor().dashboards.share(argv.id);
   if (argv.json) return printJson(share);
   console.log(`Public link: /s/${share.share_token}`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function unshareHandler(argv) {
   await clientFor().dashboards.unshare(argv.id);
   console.log(`Revoked the public link for dashboard ${argv.id}.`);

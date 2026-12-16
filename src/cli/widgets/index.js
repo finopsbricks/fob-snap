@@ -10,16 +10,21 @@ import { printJson, printTable, trunc } from '../_output.js';
 
 const WIDGET_TYPES = ['line', 'bar', 'area', 'kpi', 'table', 'pie', 'status', 'worklist'];
 
+/**
+ * Parse a `--config` argument: `@path` reads a JSON file, otherwise inline JSON.
+ * @param {string} [arg]
+ */
 function parseConfig(arg) {
   if (!arg) return undefined;
   const raw = arg.startsWith('@') ? readFileSync(arg.slice(1), 'utf8') : arg;
   try {
     return JSON.parse(raw);
   } catch (err) {
-    throw new Error(`--config is not valid JSON: ${err.message}`);
+    throw new Error(`--config is not valid JSON: ${/** @type {Error} */ (err).message}`);
   }
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function listHandler(argv) {
   const res = await clientFor().widgets.list({ page: argv.page, limit: argv.limit });
   if (argv.json) return printJson(res);
@@ -36,11 +41,13 @@ async function listHandler(argv) {
   if (res.page_context) console.log(`\n${res.page_context.total} widget(s).`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function showHandler(argv) {
   const { data: widget } = await clientFor().widgets.get(argv.id);
   printJson(widget);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function createHandler(argv) {
   if (!WIDGET_TYPES.includes(argv.type)) {
     throw new Error(`--type must be one of: ${WIDGET_TYPES.join(', ')}`);
@@ -56,6 +63,7 @@ async function createHandler(argv) {
   console.log(`Created ${argv.type} widget '${widget.title}' → ${widget.id}`);
 }
 
+/** @param {import('../_helpers.js').Argv} argv */
 async function deleteHandler(argv) {
   await clientFor().widgets.delete(argv.id);
   console.log(`Deleted widget ${argv.id}.`);

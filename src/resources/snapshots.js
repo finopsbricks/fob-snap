@@ -4,8 +4,7 @@
  * A push submits a FULL typed payload; it's stored as a new immutable version.
  */
 
-/** @typedef {import('../http.js').createTransport} Transport */
-
+/** @param {import('../http.js').Transport} ctx */
 export function buildSnapshots(ctx) {
   return {
     /**

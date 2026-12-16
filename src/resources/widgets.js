@@ -1,6 +1,7 @@
 // @ts-check
 /** Widgets resource — CRUD over /api/v1/widgets. */
 
+/** @param {import('../http.js').Transport} ctx */
 export function buildWidgets(ctx) {
   return {
     /** @param {{ page?: number, limit?: number }} [params] */

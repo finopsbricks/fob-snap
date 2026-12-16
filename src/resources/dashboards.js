@@ -1,6 +1,7 @@
 // @ts-check
 /** Dashboards resource — CRUD + placements + share over /api/v1/dashboards. */
 
+/** @param {import('../http.js').Transport} ctx */
 export function buildDashboards(ctx) {
   return {
     /** @param {{ page?: number, limit?: number }} [params] */

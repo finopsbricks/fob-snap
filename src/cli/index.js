@@ -25,6 +25,7 @@ function packageVersion() {
   return JSON.parse(readFileSync(join(here, '..', '..', 'package.json'), 'utf8')).version;
 }
 
+/** @param {string[]} argv - arguments after the node binary and script */
 export function run(argv) {
   const program = new Command();
 
